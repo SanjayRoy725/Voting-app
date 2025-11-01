@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academic Authenticity Validator</title>
+<style>
+  body { font-family: Arial; background: #f0f4f8; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin:0; }
+  .container { background:#fff; padding:30px; border-radius:15px; box-shadow:0 10px 20px rgba(0,0,0,0.1); width:90%; max-width:500px;}
+  h1 {text-align:center; margin:0 0 10px 0;}
+  label{display:block; margin-top:15px; font-weight:bold;}
+  input, textarea{width:100%; padding:10px; margin-top:5px; border-radius:8px; border:1px solid #ccc;}
+  textarea{resize:vertical; min-height:80px;}
+  .result{margin-top:20px; text-align:center; font-size:18px; font-weight:bold; padding:12px; border-radius:10px; opacity:0; transition:opacity 0.6s;}
+  .result.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎓 Academic Authenticity Validator</h1>
+  <form id="authForm">
+    <label>Full Name:</label>
+    <input type="text" id="fullName" required placeholder="Enter full name">
+    <label>Aadhaar Number:</label>
+    <input type="text" id="aadhaar" required placeholder="Enter Aadhaar number">
+    <label>Institution:</label>
+    <input type="text" id="institution" required placeholder="Enter institution name">
+    <label>Paste Text:</label>
+    <textarea id="textContent" placeholder="Paste your academic content here"></textarea>
+    <p style="text-align:center;">— OR —</p>
+    <label>Upload File:</label>
+    <input type="file" id="fileUpload" accept=".txt">
+    <button type="submit">Check Authenticity</button>
+  </form>
+  <div id="result" class="result"></div>
+</div>
+
+<script>
+document.getElementById('authForm').addEventListener('submit', function(e){
+  e.preventDefault();
+
+  const fullName = document.getElementById('fullName').value.trim();
+  const aadhaar = document.getElementById('aadhaar').value.trim();
+  const institution = document.getElementById('institution').value.trim();
+  const text = document.getElementById('textContent').value.trim();
+  const file = document.getElementById('fileUpload').files[0];
+  const resultDiv = document.getElementById('result');
+
+  resultDiv.classList.remove('show');
+  resultDiv.textContent = "";
+
+  if(!fullName || !aadhaar || !institution) { alert("Please fill all fields!"); return; }
+  if(!text && !file) { alert("Enter text or upload file!"); return; }
+
+  const formData = new FormData();
+  formData.append('fullName', fullName);
+  formData.append('aadhaar', aadhaar);
+  formData.append('institution', institution);
+  if(text) formData.append('text', text);
+  if(file) formData.append('file', file);
+
+  fetch('http://127.0.0.1:5000/check', { method:'POST', body:formData })
+    .then(res=>res.json())
+    .then(data=>{
+      resultDiv.textContent = data.message;
+      resultDiv.style.background = data.bgColor;
+      resultDiv.style.color = data.textColor;
+      resultDiv.classList.add('show');
+    })
+    .catch(err=>{
+      alert("Error connecting to backend. Make sure Flask server is running.");
+    });
+});
+</script>
+</body>
+</html>
+
